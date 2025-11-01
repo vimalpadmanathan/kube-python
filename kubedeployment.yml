@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-app-deployment
+  namespace: my-pythonapps
+  labels:
+    app: python-app
+spec:
+  replicas: 4 
+  selector:
+    matchLabels:
+      app: python-app
+  template:
+    metadata:
+      labels:
+        app: python-app
+    spec:
+      containers:
+      - name: python-app-container
+        # Replace <acrName>, <repositoryName>, and <tag>
+        image: vimaldemo.azurecr.io/samples/kube-python:v1.4
+        ports:
+        - containerPort: 5000
+      imagePullSecrets:
+      - name: acr-secret # This must match the name in secret.yaml
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: python-app-service
+  namespace: my-pythonapps # Ensure this matches the namespace above
+spec:
+  selector:
+    app: python-app # Matches the label in your deployment
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5000 # Must match the containerPort in your deployment
+  type: LoadBalancer # Creates a public, external IP address  
